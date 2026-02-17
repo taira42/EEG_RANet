@@ -61,9 +61,11 @@ class EEGAugmentation:
     def time_shift(self, signal):
         """Random time shift of signal"""
         shift = torch.randint(-self.shift_max, self.shift_max + 1, (1,)).item()
-        if shift > 0:
+        if shift == 0:
+            return signal
+        elif shift > 0:
             signal = torch.cat([signal[:, :, shift:], signal[:, :, :shift]], dim=2)
-        elif shift < 0:
+        else:  # shift < 0
             signal = torch.cat([signal[:, :, shift:], signal[:, :, :shift]], dim=2)
         return signal
     

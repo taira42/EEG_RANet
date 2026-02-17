@@ -5,7 +5,7 @@ import numpy as np
 import torch
 import torch.nn as nn
 import torch.optim as optim
-from torch.utils.data import DataLoader, random_split
+from torch.utils.data import DataLoader, Subset
 from tqdm import tqdm
 
 from models import RANet
@@ -168,22 +168,47 @@ def main():
             shift_max=config['augmentation']['shift_max']
         )
     
-    # Create dataset
-    dataset = EEGDataset(X, y)
+    # Create separate datasets for train, val, test
+    train_dataset = EEGDataset(X, y)
+    val_dataset = EEGDataset(X, y)
+    test_dataset = EEGDataset(X, y)
     
-    # Split dataset
-    train_size = int(config['data']['train_split'] * len(dataset))
-    val_size = int(config['data']['val_split'] * len(dataset))
-    test_size = len(dataset) - train_size - val_size
+    # Split indices
+    indices = list(range(len(X)))
+    np.random.seed(42)
+    np.random.shuffle(indices)
     
-    train_dataset, val_dataset, test_dataset = random_split(
-        dataset, [train_size, val_size, test_size],
-        generator=torch.Generator().manual_seed(42)
-    )
+    train_size = int(config['data']['train_split'] * len(X))
+    val_size = int(config['data']['val_split'] * len(X))
+    
+    train_indices = indices[:train_size]
+    val_indices = indices[train_size:train_size + val_size]
+    test_indices = indices[train_size + val_size:]
+    
+    # Create subsets
+    from torch.utils.data import Subset
+    train_dataset = Subset(train_dataset, train_indices)
+    val_dataset = Subset(val_dataset, val_indices)
+    test_dataset = Subset(test_dataset, test_indices)
     
     # Apply augmentation only to training set
     if augmentation:
-        train_dataset.dataset.transform = augmentation
+        # Create a wrapper dataset with augmentation
+        class AugmentedDataset(torch.utils.data.Dataset):
+            def __init__(self, dataset, transform):
+                self.dataset = dataset
+                self.transform = transform
+            
+            def __len__(self):
+                return len(self.dataset)
+            
+            def __getitem__(self, idx):
+                data, label = self.dataset[idx]
+                if self.transform:
+                    data = self.transform(data)
+                return data, label
+        
+        train_dataset = AugmentedDataset(train_dataset, augmentation)
     
     # Create data loaders
     train_loader = DataLoader(
