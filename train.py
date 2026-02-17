@@ -168,10 +168,8 @@ def main():
             shift_max=config['augmentation']['shift_max']
         )
     
-    # Create separate datasets for train, val, test
-    train_dataset = EEGDataset(X, y)
-    val_dataset = EEGDataset(X, y)
-    test_dataset = EEGDataset(X, y)
+    # Create dataset
+    dataset = EEGDataset(X, y)
     
     # Split indices
     indices = list(range(len(X)))
@@ -186,9 +184,9 @@ def main():
     test_indices = indices[train_size + val_size:]
     
     # Create subsets
-    train_dataset = Subset(train_dataset, train_indices)
-    val_dataset = Subset(val_dataset, val_indices)
-    test_dataset = Subset(test_dataset, test_indices)
+    train_dataset = Subset(dataset, train_indices)
+    val_dataset = Subset(dataset, val_indices)
+    test_dataset = Subset(dataset, test_indices)
     
     # Apply augmentation only to training set
     if augmentation:
