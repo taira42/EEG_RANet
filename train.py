@@ -186,7 +186,6 @@ def main():
     test_indices = indices[train_size + val_size:]
     
     # Create subsets
-    from torch.utils.data import Subset
     train_dataset = Subset(train_dataset, train_indices)
     val_dataset = Subset(val_dataset, val_indices)
     test_dataset = Subset(test_dataset, test_indices)
