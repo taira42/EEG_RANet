@@ -59,16 +59,17 @@ class EEGAugmentation:
         return signal * scale
     
     def time_shift(self, signal):
-        """Random time shift of signal"""
+        """Random time shift of signal (circular shift)"""
         shift = torch.randint(-self.shift_max, self.shift_max + 1, (1,)).item()
         if shift == 0:
             return signal
         elif shift > 0:
-            # Shift right: take from [shift:] and append [:shift]
-            signal = torch.cat([signal[:, :, shift:], signal[:, :, :shift]], dim=2)
-        else:  # shift < 0
-            # Shift left: take from [:-shift] and prepend [-shift:]
+            # Shift right: move elements to the right, wrap end to beginning
             signal = torch.cat([signal[:, :, -shift:], signal[:, :, :-shift]], dim=2)
+        else:  # shift < 0
+            # Shift left: move elements to the left, wrap beginning to end
+            shift = -shift  # Make positive for indexing
+            signal = torch.cat([signal[:, :, shift:], signal[:, :, :shift]], dim=2)
         return signal
     
     def __call__(self, signal):
