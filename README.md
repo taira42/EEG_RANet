@@ -17,7 +17,7 @@ pip install torch
 
 ```python
 import torch
-from RANet.eeg_ranet import EEG_RANet
+from RANet import EEG_RANet
 
 model = EEG_RANet(
     n_outputs=4,
