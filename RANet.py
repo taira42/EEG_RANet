@@ -636,7 +636,7 @@ class EEG_RANet(nn.Module):
             RANetBlock(seq_len=self.seq_len,
                        n_feature_channels=n_filters_time,
                        d_model=d_model,
-                       retnet_heads=retnet_heads,
+                       retnet_heads=4,
                        itransformer_heads=itransformer_heads,
                        n_retnet_layers=n_retnet_layers,
                        n_itransformer_layers=n_itransformer_layers,
